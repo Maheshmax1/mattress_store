@@ -180,6 +180,23 @@ export default function App() {
   // Admin login handler
   const handleAdminLogin = async (e) => {
     e.preventDefault();
+    
+    // Bypass fetch entirely on GitHub Pages static demo to avoid 405 Method Not Allowed console errors
+    const isGitHubPages = window.location.hostname.includes("github.io");
+    if (isGitHubPages) {
+      if (adminUsername === 'admin' && adminPassword === 'nagarathinam123') {
+        localStorage.setItem('admin_token', 'mock_offline_token');
+        setAdminToken('mock_offline_token');
+        setIsAdminLoggedIn(true);
+        setAdminPassword('');
+        setPage('admin');
+        setSuccessMsg('Successfully logged into Admin Dashboard (Offline Sandbox Mode).');
+      } else {
+        setErrorMsg('Invalid admin credentials.');
+      }
+      return;
+    }
+    
     try {
       const formData = new FormData();
       formData.append('username', adminUsername);
@@ -199,7 +216,7 @@ export default function App() {
         setPage('admin');
         setSuccessMsg('Successfully logged into Admin Dashboard.');
       } else {
-        // Fallback for static hosting environments (like GitHub Pages where API POST yields 404)
+        // Fallback for static hosting environments (like GitHub Pages where API POST yields 404/405)
         if (adminUsername === 'admin' && adminPassword === 'nagarathinam123') {
           localStorage.setItem('admin_token', 'mock_offline_token');
           setAdminToken('mock_offline_token');
