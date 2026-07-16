@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { 
   Sun, Moon, Shield, Award, Sparkles, ShoppingBag, 
   MapPin, Phone, Mail, Clock, MessageSquare, Send, CheckCircle,
-  Plus, Edit, Trash2, LogOut, Check, X, ArrowRight, User
+  Plus, Edit, Trash2, LogOut, Check, X, ArrowRight, User, Menu
 } from 'lucide-react';
 
 export default function App() {
   // Navigation & Theme
   const [page, setPage] = useState('home'); // 'home' | 'admin'
   const [theme, setTheme] = useState('light');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   // Custom Calculator States
   const [length, setLength] = useState(72); // inches (6 ft)
@@ -195,12 +196,23 @@ export default function App() {
         setAdminToken(data.access_token);
         setIsAdminLoggedIn(true);
         setAdminPassword('');
+        setPage('admin');
         setSuccessMsg('Successfully logged into Admin Dashboard.');
       } else {
         setErrorMsg('Invalid admin credentials.');
       }
     } catch (err) {
-      setErrorMsg('Server connection error during login.');
+      // Fallback for offline sandbox mode (like GitHub Pages demo)
+      if (adminUsername === 'admin' && adminPassword === 'nagarathinam123') {
+        localStorage.setItem('admin_token', 'mock_offline_token');
+        setAdminToken('mock_offline_token');
+        setIsAdminLoggedIn(true);
+        setAdminPassword('');
+        setPage('admin');
+        setSuccessMsg('Successfully logged into Admin Dashboard (Offline Sandbox Mode).');
+      } else {
+        setErrorMsg('Invalid admin credentials (Offline Mode).');
+      }
     }
   };
 
@@ -397,7 +409,7 @@ export default function App() {
   // WhatsApp Link Generator
   const getWhatsAppLink = () => {
     const text = `Hello Nagarathinam Mattresses! I would like to order a Custom Mattress:\n- Length: ${length} inches\n- Width: ${width} inches\n- Thickness: ${thickness} inches\n- Type: ${material === 'standard-cotton' ? 'Standard Silk Cotton' : 'Premium Ilavam Panju'}\n- Estimated Price: Rs. ${estimatedPrice}\n\nPlease contact me.`;
-    return `https://wa.me/919487134178?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/916379095634?text=${encodeURIComponent(text)}`;
   };
 
   return (
@@ -436,21 +448,28 @@ export default function App() {
         
         {page === 'home' ? (
           <>
-            <ul className="nav-links">
-              <li><a href="#home" className="nav-link">Home</a></li>
-              <li><a href="#calculator" className="nav-link">Custom Calculator</a></li>
-              <li><a href="#products" className="nav-link">Store Catalog</a></li>
-              <li><a href="#reviews" className="nav-link">Reviews</a></li>
-              <li><a href="#contact" className="nav-link">Contact</a></li>
-            </ul>
-            <div className="nav-actions">
-              <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle Theme">
-                {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-              </button>
-              <button className="admin-btn" onClick={() => setPage(isAdminLoggedIn ? 'admin' : 'login')}>
-                <Shield size={16} />
-                <span>{isAdminLoggedIn ? 'Admin Panel' : 'Admin Login'}</span>
-              </button>
+            <button className="hamburger-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle Menu">
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            
+            <div className={`nav-menu-wrapper ${mobileMenuOpen ? 'open' : ''}`}>
+              <ul className="nav-links">
+                <li><a href="#home" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Home</a></li>
+                <li><a href="#calculator" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Custom Calculator</a></li>
+                <li><a href="#products" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Store Catalog</a></li>
+                <li><a href="#reviews" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Reviews</a></li>
+                <li><a href="#contact" className="nav-link" onClick={() => setMobileMenuOpen(false)}>Contact</a></li>
+              </ul>
+              
+              <div className="nav-actions">
+                <button className="theme-toggle" onClick={() => { toggleTheme(); setMobileMenuOpen(false); }} aria-label="Toggle Theme">
+                  {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                </button>
+                <button className="admin-btn" onClick={() => { setPage(isAdminLoggedIn ? 'admin' : 'login'); setMobileMenuOpen(false); }}>
+                  <Shield size={16} />
+                  <span>{isAdminLoggedIn ? 'Admin Panel' : 'Admin Login'}</span>
+                </button>
+              </div>
             </div>
           </>
         ) : (
@@ -722,7 +741,7 @@ export default function App() {
                     <div className="product-footer">
                       <span className="product-price">{p.base_price > 0 ? `₹${p.base_price}` : 'Custom Price'}</span>
                       <a 
-                        href={`https://wa.me/919487134178?text=${encodeURIComponent(`Hello! I want to inquire about the product: ${p.name} (${p.base_price > 0 ? 'Rs. ' + p.base_price : 'Custom size request'}).`)}`}
+                        href={`https://wa.me/916379095634?text=${encodeURIComponent(`Hello! I want to inquire about the product: ${p.name} (${p.base_price > 0 ? 'Rs. ' + p.base_price : 'Custom size request'}).`)}`}
                         target="_blank" rel="noreferrer" className="product-btn"
                       >
                         Enquire
@@ -859,7 +878,7 @@ export default function App() {
                     <div className="info-item-icon"><Phone size={18} /></div>
                     <div className="info-item-text">
                       <h4>Call / WhatsApp</h4>
-                      <p>094871 34178</p>
+                      <p>63790 95634</p>
                     </div>
                   </div>
 
@@ -967,7 +986,7 @@ export default function App() {
                 <h4>Legal / Support</h4>
                 <ul>
                   <li><a href="#contact">Contact Support</a></li>
-                  <li><a href="https://wa.me/919487134178" target="_blank" rel="noreferrer">WhatsApp Chat</a></li>
+                  <li><a href="https://wa.me/916379095634" target="_blank" rel="noreferrer">WhatsApp Chat</a></li>
                   <li>Identified as Women-Owned</li>
                 </ul>
               </div>
